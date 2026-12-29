@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "combat_tweaks",
+  "version": "${version}",
+  "name": "Combat Tweaks",
+  "description": "Stamina, dodge, swing through grass, headshots and perfect parry. No new blocks, items or entities.",
+  "authors": [],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [ "me.stoto.combat_tweaks.CombatTweaksMod" ],
+    "client": [ "me.stoto.combat_tweaks.client.CombatTweaksClient" ]
+  },
+  "mixins": [
+    "combat_tweaks.mixins.json",
+    {
+      "config": "combat_tweaks.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "~26.4"
+  }
+}

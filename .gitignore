@@ -1,0 +1,14 @@
+# Gradle
+.gradle/
+build/
+# IntelliJ
+.idea/
+*.iml
+*.iws
+# Minecraft run data
+run/
+out/
+# Other
+bin/
+# Local helper scripts / API inspection output
+.tools/
