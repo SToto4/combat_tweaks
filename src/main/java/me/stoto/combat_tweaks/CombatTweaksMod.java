@@ -2,6 +2,7 @@ package me.stoto.combat_tweaks;
 
 import me.stoto.combat_tweaks.config.CombatTweaksConfig;
 import me.stoto.combat_tweaks.data.CombatAttachments;
+import me.stoto.combat_tweaks.dodge.DodgeManager;
 import me.stoto.combat_tweaks.network.CombatNetworking;
 import me.stoto.combat_tweaks.stamina.StaminaManager;
 import net.fabricmc.api.ModInitializer;
@@ -19,6 +20,7 @@ public class CombatTweaksMod implements ModInitializer {
         CombatAttachments.init();
         CombatNetworking.registerPayloads();
         StaminaManager.register();
+        DodgeManager.register();
 
         LOGGER.info("Combat Tweaks initialized");
     }

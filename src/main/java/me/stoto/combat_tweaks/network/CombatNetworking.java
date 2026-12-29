@@ -15,6 +15,7 @@ public final class CombatNetworking {
     /** A payload típusokat mindkét oldalon regisztrálni kell (a közös entrypointból hívjuk). */
     public static void registerPayloads() {
         PayloadTypeRegistry.clientboundPlay().register(StaminaSyncPayload.TYPE, StaminaSyncPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(DodgeRequestPayload.TYPE, DodgeRequestPayload.CODEC);
     }
 
     /**

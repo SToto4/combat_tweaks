@@ -42,6 +42,28 @@ public final class CombatTweaksConfig {
     /** Egy kitört blokk költsége (0..1000). A pillanatok alatt kitörhető növényekért nem jár. */
     public double blockBreakCost = 1.0;
 
+    // --- Üres állóképesség büntetése ---
+    /** Ha igaz, 0 állóképességnél a közelharci sebzés csökken. A futást és az íjat nem érinti. */
+    public boolean emptyStaminaPenaltyEnabled = true;
+    /** A közelharci sebzés szorzója 0 állóképességnél (0.1..1.0; 1.0 = nincs büntetés). */
+    public double emptyStaminaDamageMultiplier = 0.65;
+
+    // --- Kitérés (dodge) ---
+    /** A kitérés ki-be kapcsolója. */
+    public boolean dodgeEnabled = true;
+    /** A kitérés állóképesség-költsége (0..1000). */
+    public double dodgeCost = 25.0;
+    /** Két kitérés közti várakozás tickben (0..1200; 24 tick = 1,2 mp). */
+    public int dodgeCooldownTicks = 24;
+    /** A vízszintes lökés sebessége (0.1..3.0). */
+    public double dodgeSpeed = 0.9;
+    /** Földről indulva ennyi felfelé lökést is kap a játékos, ettől lesz kis íve (0..1.0). */
+    public double dodgeUpwardBoost = 0.2;
+    /** A sebezhetetlenségi ablak hossza tickben (0..40; 5 tick = 0,25 mp). 0 = nincs. */
+    public int dodgeIFramesTicks = 5;
+    /** Ha igaz, levegőben (ugrás, esés közben) is lehet kitérni. */
+    public boolean dodgeAllowMidair = true;
+
     public static CombatTweaksConfig get() {
         return instance;
     }
@@ -93,6 +115,14 @@ public final class CombatTweaksConfig {
         attackCost = clamp(attackCost, 0.0, 1000.0);
         bowDrawCostPerSecond = clamp(bowDrawCostPerSecond, 0.0, 1000.0);
         blockBreakCost = clamp(blockBreakCost, 0.0, 1000.0);
+
+        emptyStaminaDamageMultiplier = clamp(emptyStaminaDamageMultiplier, 0.1, 1.0);
+
+        dodgeCost = clamp(dodgeCost, 0.0, 1000.0);
+        dodgeCooldownTicks = clamp(dodgeCooldownTicks, 0, 1200);
+        dodgeSpeed = clamp(dodgeSpeed, 0.1, 3.0);
+        dodgeUpwardBoost = clamp(dodgeUpwardBoost, 0.0, 1.0);
+        dodgeIFramesTicks = clamp(dodgeIFramesTicks, 0, 40);
     }
 
     private static int clamp(int value, int min, int max) {

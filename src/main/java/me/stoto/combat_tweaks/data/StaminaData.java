@@ -12,6 +12,11 @@ public final class StaminaData {
     /** Az utolsó állóképesség-levonás játékideje (a visszatöltési késleltetéshez). */
     public long lastUseTick = Long.MIN_VALUE / 2;
 
+    /** Az utolsó kitérés játékideje (a várakozási időhöz). */
+    public long lastDodgeTick = Long.MIN_VALUE / 2;
+    /** A kitérés utáni sebezhetetlenség vége: ennél korábbi játékidőnél a játékos sebezhetetlen. */
+    public long dodgeInvulnerableUntilTick = Long.MIN_VALUE / 2;
+
     /** A MIN_VALUE jelzi, hogy még nem volt szinkron. */
     public int syncedStamina = Integer.MIN_VALUE;
     public int syncedMax = Integer.MIN_VALUE;
