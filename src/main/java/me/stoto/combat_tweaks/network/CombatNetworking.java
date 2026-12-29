@@ -15,7 +15,23 @@ public final class CombatNetworking {
     /** A payload típusokat mindkét oldalon regisztrálni kell (a közös entrypointból hívjuk). */
     public static void registerPayloads() {
         PayloadTypeRegistry.clientboundPlay().register(StaminaSyncPayload.TYPE, StaminaSyncPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ServerFeaturesPayload.TYPE, ServerFeaturesPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(DodgeRequestPayload.TYPE, DodgeRequestPayload.CODEC);
+    }
+
+    /**
+     * Elküldi a kliensnek a szerver konfigjából a kliensoldali funkciók kapcsolóit. Ha később lesz konfig-újratöltés,
+     * ezt kell meghívni minden játékosra.
+     */
+    public static void sendFeatures(ServerPlayer player) {
+        ServerPlayNetworking.send(player,
+                new ServerFeaturesPayload(CombatTweaksConfig.get().swingThroughGrassEnabled));
+    }
+
+    /** Belépéskor: az állóképesség és a funkciókapcsolók szinkronja. */
+    public static void onJoin(ServerPlayer player) {
+        forceSync(player);
+        sendFeatures(player);
     }
 
     /**

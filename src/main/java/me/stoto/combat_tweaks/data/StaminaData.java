@@ -17,6 +17,9 @@ public final class StaminaData {
     /** A kitérés utáni sebezhetetlenség vége: ennél korábbi játékidőnél a játékos sebezhetetlen. */
     public long dodgeInvulnerableUntilTick = Long.MIN_VALUE / 2;
 
+    /** A vanília ugrás-statisztikájának utolsó látott értéke (MIN_VALUE: még nem olvastuk). */
+    public int lastJumpCount = Integer.MIN_VALUE;
+
     /** A MIN_VALUE jelzi, hogy még nem volt szinkron. */
     public int syncedStamina = Integer.MIN_VALUE;
     public int syncedMax = Integer.MIN_VALUE;

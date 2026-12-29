@@ -41,6 +41,8 @@ public final class CombatTweaksConfig {
     public double bowDrawCostPerSecond = 8.0;
     /** Egy kitört blokk költsége (0..1000). A pillanatok alatt kitörhető növényekért nem jár. */
     public double blockBreakCost = 1.0;
+    /** Egy ugrás költsége (0..1000). */
+    public double jumpCost = 3.0;
 
     // --- Üres állóképesség büntetése ---
     /** Ha igaz, 0 állóképességnél a közelharci sebzés csökken. A futást és az íjat nem érinti. */
@@ -63,6 +65,13 @@ public final class CombatTweaksConfig {
     public int dodgeIFramesTicks = 5;
     /** Ha igaz, levegőben (ugrás, esés közben) is lehet kitérni. */
     public boolean dodgeAllowMidair = true;
+
+    // --- Átsuhintás a magas füvön ---
+    /**
+     * Ha igaz, a nem ütköző növényzetre (fű, páfrány, virág) irányuló bal kattintás a mögötte lévő élő entitást
+     * támadja meg. A kliens a belépéskor kapja meg ezt az értéket, addig a funkció ki van kapcsolva.
+     */
+    public boolean swingThroughGrassEnabled = true;
 
     public static CombatTweaksConfig get() {
         return instance;
@@ -115,6 +124,7 @@ public final class CombatTweaksConfig {
         attackCost = clamp(attackCost, 0.0, 1000.0);
         bowDrawCostPerSecond = clamp(bowDrawCostPerSecond, 0.0, 1000.0);
         blockBreakCost = clamp(blockBreakCost, 0.0, 1000.0);
+        jumpCost = clamp(jumpCost, 0.0, 1000.0);
 
         emptyStaminaDamageMultiplier = clamp(emptyStaminaDamageMultiplier, 0.1, 1.0);
 

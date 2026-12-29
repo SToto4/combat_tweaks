@@ -12,6 +12,7 @@ import me.stoto.combat_tweaks.CombatTweaksMod;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,7 +56,7 @@ public final class StaminaManager {
             }
         });
 
-        ServerPlayerEvents.JOIN.register(CombatNetworking::forceSync);
+        ServerPlayerEvents.JOIN.register(CombatNetworking::onJoin);
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> CombatNetworking.forceSync(newPlayer));
     }
 
@@ -101,9 +102,18 @@ public final class StaminaManager {
         StaminaData data = CombatAttachments.stamina(player);
         int max = config.maxStamina;
 
+        // A vanília a szerveren az ugrásnál növeli az ugrás-statisztikát, ennek változásából ismerjük fel az ugrást
+        // (mixin nélkül). Az első olvasás csak alapértéket vesz fel, hogy belépéskor ne számoljon ugrást.
+        int jumps = player.getStats().getValue(Stats.CUSTOM, Stats.JUMP);
+        boolean jumped = data.lastJumpCount != Integer.MIN_VALUE && jumps > data.lastJumpCount;
+        data.lastJumpCount = jumps;
+
         if (player.isCreative() || player.isSpectator()) {
             data.stamina = max;
         } else {
+            if (jumped) {
+                drain(player, (float) config.jumpCost);
+            }
             if (player.isSprinting()) {
                 drain(player, (float) (config.sprintCostPerSecond / TICKS_PER_SECOND));
             }
