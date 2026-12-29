@@ -1,0 +1,38 @@
+package me.stoto.combat_tweaks.network;
+
+import me.stoto.combat_tweaks.config.CombatTweaksConfig;
+import me.stoto.combat_tweaks.data.CombatAttachments;
+import me.stoto.combat_tweaks.data.StaminaData;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.level.ServerPlayer;
+
+public final class CombatNetworking {
+
+    private CombatNetworking() {
+    }
+
+    /** A payload típusokat mindkét oldalon regisztrálni kell (a közös entrypointból hívjuk). */
+    public static void registerPayloads() {
+        PayloadTypeRegistry.clientboundPlay().register(StaminaSyncPayload.TYPE, StaminaSyncPayload.CODEC);
+    }
+
+    /**
+     * Elküldi az állóképességet a kliensnek, de csak ha a kerekített érték vagy a maximum az utolsó szinkron
+     * óta változott (vagy force esetén). Változatlan állapotnál nem allokál és nem küld.
+     */
+    public static void syncStamina(ServerPlayer player, StaminaData data, int max, boolean force) {
+        int stamina = Math.round(data.stamina);
+        if (!force && stamina == data.syncedStamina && max == data.syncedMax) {
+            return;
+        }
+        data.syncedStamina = stamina;
+        data.syncedMax = max;
+        ServerPlayNetworking.send(player, new StaminaSyncPayload(stamina, max));
+    }
+
+    public static void forceSync(ServerPlayer player) {
+        StaminaData data = CombatAttachments.stamina(player);
+        syncStamina(player, data, CombatTweaksConfig.get().maxStamina, true);
+    }
+}

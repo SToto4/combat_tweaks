@@ -1,0 +1,112 @@
+package me.stoto.combat_tweaks.stamina;
+
+import me.stoto.combat_tweaks.config.CombatTweaksConfig;
+import me.stoto.combat_tweaks.data.CombatAttachments;
+import me.stoto.combat_tweaks.data.StaminaData;
+import me.stoto.combat_tweaks.network.CombatNetworking;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Szerveroldali állóképesség: levonás futásra, ütésre, íj / számszeríj húzására és blokktörésre,
+ * késleltetett visszatöltődés. Regeneráció bájital alatt semmi sem vonódik le.
+ */
+public final class StaminaManager {
+
+    private static final int TICKS_PER_SECOND = 20;
+    /** Ennél kisebb ütés-töltöttségnél is ennyi arányt vonunk le, hogy a spammelés se legyen ingyenes. */
+    private static final float MIN_ATTACK_CHARGE = 0.25f;
+
+    private StaminaManager() {
+    }
+
+    public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(StaminaManager::onServerTick);
+
+        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (player instanceof ServerPlayer serverPlayer && entity instanceof LivingEntity) {
+                float charge = Math.max(MIN_ATTACK_CHARGE, serverPlayer.getAttackStrengthScale(0.5f));
+                drain(serverPlayer, (float) (CombatTweaksConfig.get().attackCost * charge));
+            }
+            return InteractionResult.PASS;
+        });
+
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            // A pillanatok alatt kitörhető blokkokért (fű, virág) nem jár levonás
+            if (player instanceof ServerPlayer serverPlayer && state.getDestroySpeed(level, pos) > 0f) {
+                drain(serverPlayer, (float) CombatTweaksConfig.get().blockBreakCost);
+            }
+        });
+
+        ServerPlayerEvents.JOIN.register(CombatNetworking::forceSync);
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> CombatNetworking.forceSync(newPlayer));
+    }
+
+    /**
+     * Levonja az állóképességet, és újraindítja a visszatöltési késleltetést. Nem von le semmit, ha a funkció
+     * ki van kapcsolva, a játékos kreatív / megfigyelő, vagy Regeneráció hatás alatt áll.
+     */
+    public static void drain(ServerPlayer player, float amount) {
+        if (amount <= 0f || !isAffected(player)) {
+            return;
+        }
+        StaminaData data = CombatAttachments.stamina(player);
+        data.stamina = Math.max(0f, data.stamina - amount);
+        data.lastUseTick = player.level().getGameTime();
+    }
+
+    private static boolean isAffected(ServerPlayer player) {
+        return CombatTweaksConfig.get().staminaEnabled
+                && !player.isCreative()
+                && !player.isSpectator()
+                && !player.hasEffect(MobEffects.REGENERATION);
+    }
+
+    private static void onServerTick(MinecraftServer server) {
+        CombatTweaksConfig config = CombatTweaksConfig.get();
+        if (!config.staminaEnabled) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            tickPlayer(player, config);
+        }
+    }
+
+    private static void tickPlayer(ServerPlayer player, CombatTweaksConfig config) {
+        StaminaData data = CombatAttachments.stamina(player);
+        int max = config.maxStamina;
+
+        if (player.isCreative() || player.isSpectator()) {
+            data.stamina = max;
+        } else {
+            if (player.isSprinting()) {
+                drain(player, (float) (config.sprintCostPerSecond / TICKS_PER_SECOND));
+            }
+            if (player.isUsingItem() && isRangedWeapon(player.getUseItem())) {
+                drain(player, (float) (config.bowDrawCostPerSecond / TICKS_PER_SECOND));
+            }
+
+            long now = player.level().getGameTime();
+            if (now - data.lastUseTick >= config.staminaRegenDelayTicks) {
+                data.stamina += (float) (config.staminaRegenPerSecond / TICKS_PER_SECOND);
+            }
+            // A maximum a konfigban menet közben is csökkenhet
+            data.stamina = Math.min(data.stamina, max);
+        }
+
+        CombatNetworking.syncStamina(player, data, max, false);
+    }
+
+    private static boolean isRangedWeapon(ItemStack stack) {
+        return stack.is(Items.BOW) || stack.is(Items.CROSSBOW);
+    }
+}
