@@ -4,6 +4,8 @@
   "package": "me.stoto.combat_tweaks.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractArrowMixin",
+    "LivingEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

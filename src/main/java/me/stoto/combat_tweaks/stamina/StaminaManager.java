@@ -122,8 +122,16 @@ public final class StaminaManager {
             }
 
             long now = player.level().getGameTime();
-            if (now - data.lastUseTick >= config.staminaRegenDelayTicks) {
-                data.stamina += (float) (config.staminaRegenPerSecond / TICKS_PER_SECOND);
+            if (player.isSprinting()) {
+                // Sprintelés közben soha nem indulhat el a visszatöltődés, a késleltetés a sprint végétől számít
+                data.lastUseTick = now;
+            }
+            if (!player.isSprinting() && now - data.lastUseTick >= config.staminaRegenDelayTicks) {
+                double regen = config.staminaRegenPerSecond;
+                if (config.parryEnabled && now < data.parryBuffUntilTick) {
+                    regen *= config.parryStaminaRegenMultiplier;
+                }
+                data.stamina += (float) (regen / TICKS_PER_SECOND);
             }
             // A maximum a konfigban menet közben is csökkenhet
             data.stamina = Math.min(data.stamina, max);

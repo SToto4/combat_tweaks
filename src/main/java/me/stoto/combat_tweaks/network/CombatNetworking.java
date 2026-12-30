@@ -40,12 +40,15 @@ public final class CombatNetworking {
      */
     public static void syncStamina(ServerPlayer player, StaminaData data, int max, boolean force) {
         int stamina = Math.round(data.stamina);
-        if (!force && stamina == data.syncedStamina && max == data.syncedMax) {
+        boolean parryActive = player.level().getGameTime() < data.parryBuffUntilTick;
+        int parry = parryActive ? 1 : 0;
+        if (!force && stamina == data.syncedStamina && max == data.syncedMax && parry == data.syncedParry) {
             return;
         }
         data.syncedStamina = stamina;
         data.syncedMax = max;
-        ServerPlayNetworking.send(player, new StaminaSyncPayload(stamina, max));
+        data.syncedParry = parry;
+        ServerPlayNetworking.send(player, new StaminaSyncPayload(stamina, max, parryActive));
     }
 
     public static void forceSync(ServerPlayer player) {

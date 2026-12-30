@@ -25,6 +25,8 @@ public final class StaminaHud {
 
     private static final int COLOR_NORMAL = 0x6FCF6F;
     private static final int COLOR_LOW = 0xE05A4F;
+    /** A tökéletes hárítás jutalmának ideje alatti arany szín. */
+    private static final int COLOR_PARRY = 0xFFC83D;
     private static final int LOW_THRESHOLD_PERCENT = 30;
 
     private StaminaHud() {
@@ -41,7 +43,9 @@ public final class StaminaHud {
         if (!config.staminaHudEnabled || !ClientStaminaState.received()) {
             return;
         }
-        if (config.hideStaminaWhenFull && ClientStaminaState.isFull()) {
+        boolean parryActive = ClientStaminaState.parryActive();
+        // Teli staminánál is látszik, amíg a hárítás jutalma (arany csík) tart
+        if (config.hideStaminaWhenFull && ClientStaminaState.isFull() && !parryActive) {
             return;
         }
         LocalPlayer player = Minecraft.getInstance().player;
@@ -55,7 +59,8 @@ public final class StaminaHud {
         int filled = Math.round(BAR_WIDTH * fraction);
 
         graphics.fill(x - 1, y - 1, x + BAR_WIDTH + 1, y + BAR_HEIGHT + 1, withAlpha(0x000000, 110));
-        graphics.fill(x, y, x + filled, y + BAR_HEIGHT, withAlpha(barColor(fraction), 230));
+        int color = parryActive ? COLOR_PARRY : barColor(fraction);
+        graphics.fill(x, y, x + filled, y + BAR_HEIGHT, withAlpha(color, 230));
     }
 
     /** Alacsony állóképességnél pirosba vált, egyébként zöld. */

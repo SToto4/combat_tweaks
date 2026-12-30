@@ -4,6 +4,7 @@
   "package": "me.stoto.combat_tweaks.mixin.client",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "KeyboardInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1

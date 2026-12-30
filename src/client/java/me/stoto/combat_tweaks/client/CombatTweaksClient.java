@@ -9,6 +9,8 @@ import me.stoto.combat_tweaks.network.StaminaSyncPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.player.LocalPlayer;
 
 public class CombatTweaksClient implements ClientModInitializer {
 
@@ -23,6 +25,15 @@ public class CombatTweaksClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientStaminaState.reset();
             ClientServerFeatures.reset();
+        });
+
+        // Már futó sprintet is megszakítunk 0 állóképességnél (a mixin csak az új sprint indítását és az ugrást tiltja)
+        ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
+            LocalPlayer player = minecraft.player;
+            if (player != null && player.isSprinting() && ClientStaminaState.isEmpty()
+                    && !player.isCreative() && !player.isSpectator()) {
+                player.setSprinting(false);
+            }
         });
 
         StaminaHud.register();

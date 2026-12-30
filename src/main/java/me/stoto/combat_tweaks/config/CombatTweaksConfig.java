@@ -73,6 +73,34 @@ public final class CombatTweaksConfig {
      */
     public boolean swingThroughGrassEnabled = true;
 
+    // --- Fejlövés íjjal és számszeríjjal ---
+    /** A fejlövés bónusz ki-be kapcsolója. */
+    public boolean headshotEnabled = true;
+    /**
+     * A találat magassága a célpont hitboxán belül (0 = láb, 1 = fej teteje), ettől felfelé számít fejlövésnek
+     * (0.5..0.95; 0.72 = a felső ~28%).
+     */
+    public double headshotHeightRatio = 0.72;
+    /** A fejlövés sebzésszorzója (1.0..4.0). */
+    public double headshotMultiplier = 1.5;
+
+    // --- Tökéletes hárítás (parry) ---
+    /** A tökéletes hárítás ki-be kapcsolója. */
+    public boolean parryEnabled = true;
+    /**
+     * Ennyi tickig számít tökéletesnek a hárítás, a pajzs tényleges aktiválásától számítva (1..30; 8 tick = 0,4 mp).
+     * A vanília pajzs a felemelés után 5 tickkel kezd blokkolni, az ablak ettől a ponttól indul.
+     */
+    public int parryWindowTicks = 8;
+    /** A jutalom (gyorsabb visszatöltés, riposte) időtartama tickben (1..1200; 60 tick = 3 mp). */
+    public int parryBuffDurationTicks = 60;
+    /** Az állóképesség-visszatöltés szorzója a jutalom ideje alatt (1.0..10.0). */
+    public double parryStaminaRegenMultiplier = 2.0;
+    /** A hárítás utáni első közelharci találat sebzésszorzója (1.0..4.0). */
+    public double parryRiposteMultiplier = 1.4;
+    /** A hárított közelharci támadó Lassúság és Gyengeség hatásának ideje tickben (0..600; 30 tick = 1,5 mp). 0 = nincs. */
+    public int parryStaggerTicks = 30;
+
     public static CombatTweaksConfig get() {
         return instance;
     }
@@ -133,6 +161,15 @@ public final class CombatTweaksConfig {
         dodgeSpeed = clamp(dodgeSpeed, 0.1, 3.0);
         dodgeUpwardBoost = clamp(dodgeUpwardBoost, 0.0, 1.0);
         dodgeIFramesTicks = clamp(dodgeIFramesTicks, 0, 40);
+
+        headshotHeightRatio = clamp(headshotHeightRatio, 0.5, 0.95);
+        headshotMultiplier = clamp(headshotMultiplier, 1.0, 4.0);
+
+        parryWindowTicks = clamp(parryWindowTicks, 1, 30);
+        parryBuffDurationTicks = clamp(parryBuffDurationTicks, 1, 1200);
+        parryStaminaRegenMultiplier = clamp(parryStaminaRegenMultiplier, 1.0, 10.0);
+        parryRiposteMultiplier = clamp(parryRiposteMultiplier, 1.0, 4.0);
+        parryStaggerTicks = clamp(parryStaggerTicks, 0, 600);
     }
 
     private static int clamp(int value, int min, int max) {
