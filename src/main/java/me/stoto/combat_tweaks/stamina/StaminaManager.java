@@ -31,6 +31,8 @@ public final class StaminaManager {
     private static final int TICKS_PER_SECOND = 20;
     /** Ennél kisebb ütés-töltöttségnél is ennyi arányt vonunk le, hogy a spammelés se legyen ingyenes. */
     private static final float MIN_ATTACK_CHARGE = 0.25f;
+    /** Vízszintes sebességnégyzet (blokk/tick)^2: a gyaloglás (~0,046) és a sprint (~0,078) közötti küszöb. */
+    private static final double SPRINT_LIKE_SPEED_SQR = 0.06;
     /** Az üres állóképesség miatti sebzés-csökkentő átmeneti attribútum-módosító azonosítója. */
     private static final Identifier EMPTY_STAMINA_MODIFIER =
             Identifier.fromNamespaceAndPath(CombatTweaksMod.MOD_ID, "empty_stamina_damage");
@@ -122,11 +124,15 @@ public final class StaminaManager {
             }
 
             long now = player.level().getGameTime();
-            if (player.isSprinting()) {
+            // A vanília Player.attack() a szerveren leállítja a sprintet, miközben a játékos tovább fut, ezért a
+            // futási sebességet is sprintelésnek tekintjük
+            boolean sprintLike = player.isSprinting()
+                    || player.getDeltaMovement().horizontalDistanceSqr() > SPRINT_LIKE_SPEED_SQR;
+            if (sprintLike) {
                 // Sprintelés közben soha nem indulhat el a visszatöltődés, a késleltetés a sprint végétől számít
                 data.lastUseTick = now;
             }
-            if (!player.isSprinting() && now - data.lastUseTick >= config.staminaRegenDelayTicks) {
+            if (!sprintLike && now - data.lastUseTick >= config.staminaRegenDelayTicks) {
                 double regen = config.staminaRegenPerSecond;
                 if (config.parryEnabled && now < data.parryBuffUntilTick) {
                     regen *= config.parryStaminaRegenMultiplier;
