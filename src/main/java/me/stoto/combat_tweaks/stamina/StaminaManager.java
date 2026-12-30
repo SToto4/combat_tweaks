@@ -21,6 +21,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.ReadOnlyScoreInfo;
+import net.minecraft.world.scores.Scoreboard;
 
 /**
  * Szerveroldali állóképesség: levonás futásra, ütésre, íj / számszeríj húzására és blokktörésre,
@@ -70,9 +73,24 @@ public final class StaminaManager {
         if (amount <= 0f || !isAffected(player)) {
             return;
         }
+        float adjusted = amount * getStaminaCostMultiplier(player);
         StaminaData data = CombatAttachments.stamina(player);
-        data.stamina = Math.max(0f, data.stamina - amount);
+        data.stamina = Math.max(0f, data.stamina - adjusted);
         data.lastUseTick = player.level().getGameTime();
+    }
+
+    private static float getStaminaCostMultiplier(ServerPlayer player) {
+        Scoreboard scoreboard = player.level().getScoreboard();
+        Objective objective = scoreboard.getObjective("rpg_skills_stamina_pct");
+        if (objective == null) {
+            return 1f;
+        }
+        ReadOnlyScoreInfo score = scoreboard.getPlayerScoreInfo(player, objective);
+        if (score == null) {
+            return 1f;
+        }
+        int pct = Math.max(10, Math.min(200, score.value()));
+        return pct / 100f;
     }
 
     /**
