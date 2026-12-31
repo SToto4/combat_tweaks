@@ -5,6 +5,7 @@ import me.stoto.combat_tweaks.data.CombatAttachments;
 import me.stoto.combat_tweaks.dodge.DodgeManager;
 import me.stoto.combat_tweaks.network.CombatNetworking;
 import me.stoto.combat_tweaks.parry.ParryManager;
+import me.stoto.combat_tweaks.prone.ProneManager;
 import me.stoto.combat_tweaks.stamina.StaminaManager;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ public class CombatTweaksMod implements ModInitializer {
         StaminaManager.register();
         DodgeManager.register();
         ParryManager.register();
+        ProneManager.register();
 
         LOGGER.info("Combat Tweaks initialized");
     }

@@ -66,6 +66,10 @@ public final class CombatTweaksConfig {
     /** Ha igaz, levegőben (ugrás, esés közben) is lehet kitérni. */
     public boolean dodgeAllowMidair = true;
 
+    // --- Fekvés / kúszás ---
+    /** A fekvés / kúszás gyorsgomb ki-be kapcsolója. Kikapcsolva a szerver figyelmen kívül hagyja a kérést. */
+    public boolean proneEnabled = true;
+
     // --- Átsuhintás a magas füvön ---
     /**
      * Ha igaz, a nem ütköző növényzetre (fű, páfrány, virág) irányuló bal kattintás a mögötte lévő élő entitást

@@ -3,6 +3,7 @@ package me.stoto.combat_tweaks.client;
 import me.stoto.combat_tweaks.client.config.CombatTweaksClientConfig;
 import me.stoto.combat_tweaks.client.hud.StaminaHud;
 import me.stoto.combat_tweaks.client.input.DodgeInput;
+import me.stoto.combat_tweaks.client.input.ProneInput;
 import me.stoto.combat_tweaks.client.input.SwingThroughGrass;
 import me.stoto.combat_tweaks.network.ServerFeaturesPayload;
 import me.stoto.combat_tweaks.network.StaminaSyncPayload;
@@ -38,6 +39,7 @@ public class CombatTweaksClient implements ClientModInitializer {
 
         StaminaHud.register();
         DodgeInput.register();
+        ProneInput.register();
         SwingThroughGrass.register();
     }
 }

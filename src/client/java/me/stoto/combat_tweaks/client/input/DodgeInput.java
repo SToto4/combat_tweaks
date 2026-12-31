@@ -18,12 +18,18 @@ import com.mojang.blaze3d.platform.InputConstants;
 public final class DodgeInput {
 
     private static KeyMapping dodgeKey;
+    private static KeyMapping.Category category;
+
+    /** A mod közös billentyű-kategóriája (a DodgeInput.register() után érhető el). */
+    public static KeyMapping.Category category() {
+        return category;
+    }
 
     private DodgeInput() {
     }
 
     public static void register() {
-        KeyMapping.Category category = KeyMapping.Category.register(
+        category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(CombatTweaksMod.MOD_ID, "combat"));
         dodgeKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.combat_tweaks.dodge", InputConstants.KEY_V, category));

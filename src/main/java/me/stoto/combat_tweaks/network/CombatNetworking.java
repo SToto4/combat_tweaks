@@ -17,6 +17,8 @@ public final class CombatNetworking {
         PayloadTypeRegistry.clientboundPlay().register(StaminaSyncPayload.TYPE, StaminaSyncPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ServerFeaturesPayload.TYPE, ServerFeaturesPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(DodgeRequestPayload.TYPE, DodgeRequestPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ProneSyncPayload.TYPE, ProneSyncPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(TogglePronePayload.TYPE, TogglePronePayload.CODEC);
     }
 
     /**
